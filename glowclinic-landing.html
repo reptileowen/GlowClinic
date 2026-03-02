@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowClinic — 7-Color LED Facial Mask Device</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --blue: #1a56db;
+    --blue-light: #3b82f6;
+    --cyan: #06b6d4;
+    --white: #ffffff;
+    --off-white: #f0f6ff;
+    --gray: #64748b;
+    --light-gray: #e2eaf5;
+    --success: #10b981;
+    --red: #ef4444;
+    --gold: #f59e0b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--navy);
+    overflow-x: hidden;
+  }
+
+  /* ANNOUNCEMENT BAR */
+  .announcement {
+    background: var(--blue);
+    color: white;
+    text-align: center;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .announcement span { color: #93c5fd; }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 5%;
+    border-bottom: 1px solid var(--light-gray);
+    background: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--blue); }
+  .nav-badge {
+    background: var(--off-white);
+    border: 1px solid var(--light-gray);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--blue);
+    font-weight: 500;
+  }
+
+  /* HERO */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 88vh;
+    background: linear-gradient(135deg, #f0f6ff 0%, #e8f4fd 50%, #f0f9ff 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    left: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(26,86,219,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 5% 60px 8%;
+    position: relative;
+    z-index: 2;
+  }
+
+  .badge-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: white;
+    border: 1px solid var(--light-gray);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    box-shadow: 0 2px 8px rgba(26,86,219,0.08);
+  }
+  .badge.hot { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.1;
+    color: var(--navy);
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: italic; color: var(--blue); }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--gray);
+    line-height: 1.7;
+    margin-bottom: 32px;
+    max-width: 480px;
+  }
+
+  .price-block {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding: 20px 24px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--light-gray);
+    box-shadow: 0 4px 20px rgba(10,22,40,0.06);
+    width: fit-content;
+  }
+  .price-current {
+    font-size: 42px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1;
+  }
+  .price-old {
+    font-size: 18px;
+    color: var(--gray);
+    text-decoration: line-through;
+  }
+  .price-save {
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    background: var(--blue);
+    color: white;
+    padding: 18px 40px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    transition: all 0.2s;
+    box-shadow: 0 8px 24px rgba(26,86,219,0.3);
+    letter-spacing: 0.2px;
+  }
+  .cta-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(26,86,219,0.4);
+  }
+  .cta-sub {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 10px;
+    text-align: center;
+    max-width: 380px;
+  }
+
+  .trust-row {
+    display: flex;
+    gap: 20px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--gray);
+  }
+  .trust-icon { font-size: 16px; }
+
+  /* HERO IMAGE SIDE */
+  .hero-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+    z-index: 2;
+  }
+  .product-display {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+  }
+  .product-img-wrap {
+    background: white;
+    border-radius: 32px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(10,22,40,0.12), 0 0 0 1px rgba(255,255,255,0.8);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .product-img-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(6,182,212,0.05), rgba(26,86,219,0.05));
+  }
+
+  /* LED Mask Illustration */
+  .mask-svg {
+    width: 260px;
+    height: 260px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .color-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.6);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .dot:hover { transform: scale(1.2); }
+
+  .floating-tag {
+    position: absolute;
+    background: white;
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 4px 16px rgba(10,22,40,0.12);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .tag-1 { top: 20px; left: -10px; }
+  .tag-2 { bottom: 60px; right: -10px; }
+  .tag-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+  /* SOCIAL PROOF */
+  .social-proof {
+    background: var(--navy);
+    padding: 16px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .proof-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+  }
+  .proof-num {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .proof-label { font-size: 13px; color: #94a3b8; }
+
+  /* HOW IT WORKS */
+  .section {
+    padding: 80px 8%;
+  }
+  .section-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--blue);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 3vw, 42px);
+    text-align: center;
+    color: var(--navy);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .section-sub {
+    text-align: center;
+    color: var(--gray);
+    font-size: 16px;
+    max-width: 540px;
+    margin: 0 auto 56px;
+    line-height: 1.7;
+  }
+
+  /* COLORS GRID */
+  .colors-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 16px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .color-card {
+    background: var(--off-white);
+    border-radius: 16px;
+    padding: 20px 12px;
+    text-align: center;
+    border: 1px solid var(--light-gray);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .color-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(10,22,40,0.08);
+  }
+  .color-swatch {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .color-name { font-size: 11px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .color-benefit { font-size: 10px; color: var(--gray); line-height: 1.4; }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 0;
+  }
+  .feature-card {
+    background: var(--off-white);
+    border-radius: 20px;
+    padding: 32px 28px;
+    border: 1px solid var(--light-gray);
+    transition: all 0.2s;
+  }
+  .feature-card:hover {
+    background: white;
+    box-shadow: 0 8px 32px rgba(26,86,219,0.1);
+    border-color: #bfdbfe;
+  }
+  .feature-icon {
+    font-size: 32px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .feature-title {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .feature-desc { font-size: 14px; color: var(--gray); line-height: 1.6; }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    background: var(--off-white);
+    padding: 80px 8%;
+  }
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .review-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    border: 1px solid var(--light-gray);
+    box-shadow: 0 2px 12px rgba(10,22,40,0.04);
+  }
+  .stars { color: var(--gold); font-size: 16px; margin-bottom: 12px; }
+  .review-text { font-size: 15px; color: var(--navy); line-height: 1.7; margin-bottom: 16px; font-style: italic; }
+  .reviewer { display: flex; align-items: center; gap: 10px; }
+  .reviewer-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; background: var(--off-white);
+  }
+  .reviewer-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .reviewer-meta { font-size: 11px; color: var(--gray); }
+
+  /* FAQ */
+  .faq-list { max-width: 680px; margin: 0 auto; }
+  .faq-item {
+    border-bottom: 1px solid var(--light-gray);
+    padding: 20px 0;
+  }
+  .faq-q {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--navy);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .faq-a {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.7;
+    margin-top: 12px;
+    display: none;
+  }
+  .faq-item.open .faq-a { display: block; }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); }
+  .faq-arrow { transition: transform 0.2s; font-size: 20px; color: var(--blue); }
+
+  /* FINAL CTA */
+  .final-cta {
+    background: linear-gradient(135deg, var(--navy) 0%, #0f2d5c 100%);
+    padding: 80px 8%;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-cta::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(6,182,212,0.15) 0%, transparent 60%);
+  }
+  .final-cta h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    color: white;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .final-cta p {
+    color: #94a3b8;
+    font-size: 16px;
+    margin-bottom: 36px;
+    position: relative;
+  }
+  .cta-btn-white {
+    display: inline-block;
+    background: white;
+    color: var(--blue);
+    padding: 18px 48px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    position: relative;
+  }
+  .cta-btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy);
+    border-top: 1px solid #1e3a5f;
+    padding: 24px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-logo { font-family: 'DM Serif Display', serif; color: white; font-size: 18px; }
+  .footer-logo span { color: var(--cyan); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: #64748b; font-size: 13px; text-decoration: none; }
+  .footer-links a:hover { color: white; }
+  .footer-copy { color: #334155; font-size: 12px; }
+
+  /* URGENCY BAR */
+  .urgency {
+    background: linear-gradient(90deg, #fef2f2, #fff7ed);
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 380px;
+    margin-bottom: 20px;
+  }
+  .urgency-icon { font-size: 20px; }
+  .urgency-text { font-size: 13px; color: #b45309; font-weight: 500; }
+  .urgency-text strong { color: var(--red); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(6,182,212,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(6,182,212,0); }
+  }
+
+  .hero-content > * {
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-content > *:nth-child(1) { animation-delay: 0.1s; }
+  .hero-content > *:nth-child(2) { animation-delay: 0.2s; }
+  .hero-content > *:nth-child(3) { animation-delay: 0.3s; }
+  .hero-content > *:nth-child(4) { animation-delay: 0.4s; }
+  .hero-content > *:nth-child(5) { animation-delay: 0.5s; }
+
+  .cta-btn { animation: pulse-glow 2.5s ease infinite; }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .hero-content { padding: 40px 6%; }
+    .features-grid { grid-template-columns: 1fr; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .colors-grid { grid-template-columns: repeat(4, 1fr); }
+    .social-proof { gap: 20px; }
+    .section { padding: 60px 6%; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT -->
+<div class="announcement">
+  🎄 Holiday Sale Active — <span>Free Shipping</span> on All Orders + 30-Day Returns
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Glow<span>Clinic</span></div>
+  <div class="nav-badge">✦ Clinically Inspired Skincare</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="badge-row">
+      <span class="badge hot">🔥 Trending</span>
+      <span class="badge">7-Color LED Therapy</span>
+      <span class="badge">USB Rechargeable</span>
+    </div>
+
+    <h1>Clinic-Grade Skin<br>at <em>Home Prices</em></h1>
+
+    <p class="hero-sub">
+      Harness the power of 7 therapeutic LED wavelengths to rejuvenate your face and neck. The same light therapy used in dermatology clinics — now available for just $29.99.
+    </p>
+
+    <div class="urgency">
+      <span class="urgency-icon">⏰</span>
+      <span class="urgency-text"><strong>Only 23 left</strong> at this holiday price. Sale ends soon.</span>
+    </div>
+
+    <div class="price-block">
+      <div>
+        <div class="price-current">$29.99</div>
+        <div class="price-old">$89.99</div>
+      </div>
+      <div class="price-save">SAVE 67%</div>
+    </div>
+
+    <button class="cta-btn" onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">
+      🛒 Order Now — $29.99
+    </button>
+    <p class="cta-sub">🔒 Secure checkout • Ships within 24–48 hrs • 30-day guarantee</p>
+
+    <div class="trust-row">
+      <div class="trust-item"><span class="trust-icon">⭐</span> 4.8/5 (2,400+ reviews)</div>
+      <div class="trust-item"><span class="trust-icon">🚚</span> Free shipping</div>
+      <div class="trust-item"><span class="trust-icon">↩️</span> 30-day returns</div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="product-display">
+      <div class="floating-tag tag-1">
+        <span class="tag-dot" style="background:#a855f7"></span>Anti-Aging Mode
+      </div>
+      <div class="floating-tag tag-2">
+        <span class="tag-dot" style="background:#22c55e"></span>Skin Calming Mode
+      </div>
+
+      <div class="product-img-wrap">
+        <!-- SVG Facial Mask Illustration -->
+        <svg class="mask-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer mask shape -->
+          <ellipse cx="130" cy="135" rx="100" ry="110" fill="url(#maskGrad)" stroke="#e2e8f0" stroke-width="2"/>
+          <!-- Inner face area -->
+          <ellipse cx="130" cy="132" rx="82" ry="90" fill="url(#innerGrad)"/>
+          <!-- Eye holes -->
+          <ellipse cx="97" cy="108" rx="22" ry="14" fill="white" opacity="0.9"/>
+          <ellipse cx="163" cy="108" rx="22" ry="14" fill="white" opacity="0.9"/>
+          <!-- Nose cutout -->
+          <path d="M115 148 Q130 155 145 148" stroke="white" stroke-width="2" fill="none" opacity="0.7"/>
+          <!-- Mouth cutout -->
+          <path d="M105 172 Q130 185 155 172" stroke="white" stroke-width="2.5" fill="none" opacity="0.7"/>
+          <!-- LED dots grid -->
+          <g opacity="0.85">
+            <!-- Row 1 -->
+            <circle cx="97" cy="85" r="3.5" fill="#ef4444"/>
+            <circle cx="113" cy="83" r="3.5" fill="#f97316"/>
+            <circle cx="130" cy="82" r="3.5" fill="#eab308"/>
+            <circle cx="147" cy="83" r="3.5" fill="#22c55e"/>
+            <circle cx="163" cy="85" r="3.5" fill="#06b6d4"/>
+            <!-- Row 2 -->
+            <circle cx="80" cy="98" r="3.5" fill="#3b82f6"/>
+            <circle cx="97" cy="128" r="3.5" fill="#a855f7"/>
+            <circle cx="163" cy="128" r="3.5" fill="#ef4444"/>
+            <circle cx="180" cy="98" r="3.5" fill="#f97316"/>
+            <!-- Cheek area -->
+            <circle cx="75" cy="140" r="3.5" fill="#22c55e"/>
+            <circle cx="75" cy="155" r="3.5" fill="#06b6d4"/>
+            <circle cx="75" cy="170" r="3.5" fill="#3b82f6"/>
+            <circle cx="185" cy="140" r="3.5" fill="#eab308"/>
+            <circle cx="185" cy="155" r="3.5" fill="#a855f7"/>
+            <circle cx="185" cy="170" r="3.5" fill="#ef4444"/>
+            <!-- Forehead -->
+            <circle cx="113" cy="65" r="3.5" fill="#3b82f6"/>
+            <circle cx="130" cy="62" r="3.5" fill="#a855f7"/>
+            <circle cx="147" cy="65" r="3.5" fill="#06b6d4"/>
+            <!-- Chin -->
+            <circle cx="113" cy="205" r="3.5" fill="#22c55e"/>
+            <circle cx="130" cy="210" r="3.5" fill="#f97316"/>
+            <circle cx="147" cy="205" r="3.5" fill="#eab308"/>
+          </g>
+          <!-- USB port at top -->
+          <rect x="118" y="22" width="24" height="10" rx="3" fill="#94a3b8"/>
+          <rect x="122" y="24" width="16" height="6" rx="2" fill="#64748b"/>
+          <!-- Strap -->
+          <path d="M30 120 Q10 135 30 160" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M230 120 Q250 135 230 160" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <!-- Glow effect -->
+          <ellipse cx="130" cy="135" rx="95" ry="105" fill="url(#glowRing)" opacity="0.3"/>
+          <defs>
+            <radialGradient id="maskGrad" cx="50%" cy="45%">
+              <stop offset="0%" stop-color="#dbeafe"/>
+              <stop offset="100%" stop-color="#bfdbfe"/>
+            </radialGradient>
+            <radialGradient id="innerGrad" cx="50%" cy="45%">
+              <stop offset="0%" stop-color="#eff6ff"/>
+              <stop offset="100%" stop-color="#dbeafe"/>
+            </radialGradient>
+            <radialGradient id="glowRing" cx="50%" cy="50%">
+              <stop offset="60%" stop-color="transparent"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </radialGradient>
+          </defs>
+        </svg>
+
+        <div class="color-dots">
+          <div class="dot" style="background:#ef4444" title="Red"></div>
+          <div class="dot" style="background:#f97316" title="Orange"></div>
+          <div class="dot" style="background:#eab308" title="Yellow"></div>
+          <div class="dot" style="background:#22c55e" title="Green"></div>
+          <div class="dot" style="background:#06b6d4" title="Cyan"></div>
+          <div class="dot" style="background:#3b82f6" title="Blue"></div>
+          <div class="dot" style="background:#a855f7" title="Purple"></div>
+        </div>
+        <p style="font-size:12px;color:#94a3b8;margin-top:10px;">7 therapeutic LED wavelengths</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF BAR -->
+<div class="social-proof">
+  <div class="proof-item">
+    <div><div class="proof-num">12,400+</div><div class="proof-label">Happy customers</div></div>
+  </div>
+  <div class="proof-item">
+    <div><div class="proof-num">4.8★</div><div class="proof-label">Average rating</div></div>
+  </div>
+  <div class="proof-item">
+    <div><div class="proof-num">7</div><div class="proof-label">Light wavelengths</div></div>
+  </div>
+  <div class="proof-item">
+    <div><div class="proof-num">30-day</div><div class="proof-label">Money-back guarantee</div></div>
+  </div>
+</div>
+
+<!-- 7 COLORS SECTION -->
+<section class="section">
+  <div class="section-label">Science-Backed LED Therapy</div>
+  <h2 class="section-title">7 Colors, 7 Skin Solutions</h2>
+  <p class="section-sub">Each wavelength of light penetrates the skin at a different depth to target specific concerns — the same technology used by dermatologists worldwide.</p>
+
+  <div class="colors-grid">
+    <div class="color-card">
+      <div class="color-swatch" style="background:#ef4444"></div>
+      <div class="color-name">Red</div>
+      <div class="color-benefit">Anti-aging & collagen boost</div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#f97316"></div>
+      <div class="color-name">Orange</div>
+      <div class="color-benefit">Skin vitality & energy</div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#eab308"></div>
+      <div class="color-name">Yellow</div>
+      <div class="color-benefit">Detox & lymphatic flow</div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#22c55e"></div>
+      <div class="color-name">Green</div>
+      <div class="color-benefit">Balance & calm redness</div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#06b6d4"></div>
+      <div class="color-name">Cyan</div>
+      <div class="color-benefit">Hydration & sensitivity</div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#3b82f6"></div>
+      <div class="color-name">Blue</div>
+      <div class="color-benefit">Acne & bacteria control</div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#a855f7"></div>
+      <div class="color-name">Purple</div>
+      <div class="color-benefit">Repair & cell renewal</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="background:var(--off-white); padding-top:80px; padding-bottom:80px;">
+  <div class="section-label">Why GlowClinic</div>
+  <h2 class="section-title">Everything You Need,<br>Nothing You Don't</h2>
+  <p class="section-sub">Designed with clinical precision and everyday comfort in mind.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🔋</span>
+      <div class="feature-title">USB Rechargeable</div>
+      <div class="feature-desc">No batteries needed. Charge with any USB cable — use the same charger as your phone. One charge lasts weeks of daily use.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🧴</span>
+      <div class="feature-title">Face & Neck Coverage</div>
+      <div class="feature-desc">Full-face + neck design means you treat both areas simultaneously. No need for separate devices or extra products.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">⏱️</span>
+      <div class="feature-title">Just 10–20 Min/Day</div>
+      <div class="feature-desc">Use while relaxing, watching TV, or unwinding. Fit your skincare routine into your lifestyle — not the other way around.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💡</span>
+      <div class="feature-title">7 Modes in One</div>
+      <div class="feature-desc">Switch between wavelengths depending on your skin's needs that day. Anti-aging, acne, brightening — one device does it all.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🎁</span>
+      <div class="feature-title">Perfect Gift</div>
+      <div class="feature-desc">Loved for Valentine's Day, birthdays, Christmas, and holidays. Comes ready to gift — a luxurious present at an affordable price.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏥</span>
+      <div class="feature-title">Clinic-Grade Tech</div>
+      <div class="feature-desc">LED light therapy is clinically proven and used by dermatologists worldwide. Now accessible to everyone at home.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-label">Real Reviews</div>
+  <h2 class="section-title">People Are Obsessed</h2>
+  <p class="section-sub">Don't take our word for it — here's what customers are saying.</p>
+
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"I've been using the red light setting every night for 3 weeks and my laugh lines are noticeably softer. I'm genuinely shocked at how well this works for the price."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar">👩</div>
+        <div>
+          <div class="reviewer-name">Sarah M.</div>
+          <div class="reviewer-meta">Verified Buyer · 3 weeks ago</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"Bought this as a Christmas gift for my mom and she absolutely loves it. The quality feels way more premium than the price suggests. Already ordering another for myself!"</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar">👩‍🦱</div>
+        <div>
+          <div class="reviewer-name">Jessica T.</div>
+          <div class="reviewer-meta">Verified Buyer · 1 month ago</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"I use the blue setting for acne and the purple for general skin repair. My skin texture has improved so much. This is now a permanent part of my nightly routine."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar">🧖‍♀️</div>
+        <div>
+          <div class="reviewer-name">Priya K.</div>
+          <div class="reviewer-meta">Verified Buyer · 2 weeks ago</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section">
+  <div class="section-label">Got Questions?</div>
+  <h2 class="section-title">Frequently Asked</h2>
+  <p class="section-sub">Everything you need to know before ordering.</p>
+
+  <div class="faq-list">
+    <div class="faq-item open">
+      <div class="faq-q" onclick="toggleFaq(this)">Is LED light therapy safe for all skin types? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Yes! LED light therapy is non-invasive, painless, and suitable for all skin types and tones. It does not use UV light and has no known side effects when used as directed.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How long before I see results? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Most customers notice improvements within 2–4 weeks of consistent daily use (10–20 minutes per session). Results vary by skin type and concern being treated.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How does charging work? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">The device charges via a standard USB port — the same type used by many phones and tablets. A full charge takes about 1–2 hours and lasts through many sessions.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I use it on my neck too? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Absolutely. The mask is designed to cover both your face and neck simultaneously, making it easy to treat both areas in one session.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What is your return policy? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">We offer a 30-day money-back guarantee. If you're not satisfied for any reason, contact us within 30 days of receiving your order for a full refund.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How long does shipping take? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Orders ship within 24–48 hours. Delivery typically takes 7–14 business days. Free shipping on all orders.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta" id="order">
+  <h2>Ready for Your Glow-Up?</h2>
+  <p>Join 12,400+ customers who've transformed their skin at home. Limited holiday pricing — order today.</p>
+  <button class="cta-btn-white">
+    🛒 Get Mine for $29.99 →
+  </button>
+  <div style="margin-top:20px; display:flex; justify-content:center; gap:24px; flex-wrap:wrap;">
+    <span style="color:#64748b;font-size:13px;">🔒 Secure Checkout</span>
+    <span style="color:#64748b;font-size:13px;">🚚 Free Shipping</span>
+    <span style="color:#64748b;font-size:13px;">↩️ 30-Day Guarantee</span>
+    <span style="color:#64748b;font-size:13px;">⭐ 4.8/5 Stars</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Glow<span>Clinic</span></div>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Contact Us</a>
+    <a href="#">Refund Policy</a>
+  </div>
+  <div class="footer-copy">© 2026 GlowClinic. All rights reserved.</div>
+</footer>
+
+<script>
+function toggleFaq(el) {
+  const item = el.parentElement;
+  item.classList.toggle('open');
+}
+
+// Scroll animation
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feature-card, .review-card, .color-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+</script>
+
+</body>
+</html>
